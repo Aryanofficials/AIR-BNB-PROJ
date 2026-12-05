@@ -1,156 +1,148 @@
-<% layout("/layouts/boilerplate")%> 
-    
-    <div class="row">
-        <div class="col col-md-6 offset-3 mt-3">
-    </div>
+<% layout("/layouts/boilerplate")%>
 
-    <div class="card col-lg-6 col-md-8 col-sm-12 mx-auto listing-card">
-        <h3> <%=listing.title%> </h3>
-  <%
-    const listingImages = (listing.images && listing.images.length > 0)
-      ? listing.images
-      : (listing.image && listing.image.url ? [listing.image] : []);
-  %>
-  <% if(listingImages.length > 1){ %>
-    <div id="listingImagesCarousel" class="carousel slide" data-bs-ride="carousel">
-      <div class="carousel-indicators">
-        <% listingImages.forEach((img, idx) => { %>
-          <button type="button" data-bs-target="#listingImagesCarousel" data-bs-slide-to="<%= idx %>" class="<%= idx === 0 ? 'active' : '' %>" aria-current="<%= idx === 0 ? 'true' : 'false' %>" aria-label="Slide <%= idx + 1 %>"></button>
-        <% }) %>
+<div class="row my-4">
+  <div class="col-lg-8 col-md-10 col-12 mx-auto">
+    <div class="show-card">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+          <h2 class="fw-bold mb-1"><%= listing.title %></h2>
+          <p class="text-muted mb-0">
+            <i class="fa-solid fa-location-dot text-danger me-1"></i>
+            <%= listing.location %>, <%= listing.country %>
+          </p>
+        </div>
+        <% if(listing.category) { %>
+          <span class="badge rounded-pill text-bg-light border px-3 py-2">
+            <%= listing.category %>
+          </span>
+        <% } %>
       </div>
-      <div class="carousel-inner rounded">
-        <% listingImages.forEach((img, idx) => { %>
-          <div class="carousel-item <%= idx === 0 ? 'active' : '' %>">
-            <img src="<%= img.url %>" class="d-block w-100 show-image" alt="Listing image <%= idx + 1 %>" style="height: 25rem; object-fit: cover;">
+
+      <%
+        const listingImages = (listing.images && listing.images.length > 0)
+          ? listing.images
+          : (listing.image && listing.image.url ? [listing.image] : []);
+      %>
+      <% if(listingImages.length > 1){ %>
+        <div id="listingImagesCarousel" class="carousel slide" data-bs-ride="carousel">
+          <div class="carousel-indicators">
+            <% listingImages.forEach((img, idx) => { %>
+              <button type="button" data-bs-target="#listingImagesCarousel" data-bs-slide-to="<%= idx %>" class="<%= idx === 0 ? 'active' : '' %>" aria-current="<%= idx === 0 ? 'true' : 'false' %>" aria-label="Slide <%= idx + 1 %>"></button>
+            <% }) %>
           </div>
-        <% }) %>
+          <div class="carousel-inner rounded-4 shadow-sm">
+            <% listingImages.forEach((img, idx) => { %>
+              <div class="carousel-item <%= idx === 0 ? 'active' : '' %>">
+                <img src="<%= img.url %>" class="d-block w-100 show-image" alt="Listing image <%= idx + 1 %>" style="height: 26rem;">
+              </div>
+            <% }) %>
+          </div>
+          <button class="carousel-control-prev" type="button" data-bs-target="#listingImagesCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+          </button>
+          <button class="carousel-control-next" type="button" data-bs-target="#listingImagesCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+          </button>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <% listingImages.forEach((img, idx) => { %>
+            <img src="<%= img.url %>" data-bs-target="#listingImagesCarousel" data-bs-slide-to="<%= idx %>" class="rounded-3 border border-2 carousel-thumb <%= idx === 0 ? 'active-thumb' : '' %>" alt="Thumbnail <%= idx + 1 %>">
+          <% }) %>
+        </div>
+      <% } else if(listingImages.length === 1) { %>
+        <img src="<%= listingImages[0].url %>" class="w-100 show-image shadow-sm" alt="Listing image" style="height: 26rem;">
+      <% } %>
+
+      <div class="mt-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 border-bottom">
+          <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-circle-user fa-xl text-secondary"></i>
+            <span class="fw-semibold">Hosted by <%= listing.owner ? listing.owner.username : "Unknown User" %></span>
+          </div>
+          <div class="fs-5 fw-bold">
+            &#8377; <%= listing.price.toLocaleString("en-IN") %> <span class="fs-6 fw-normal text-muted">/ night</span>
+          </div>
+        </div>
+
+        <p class="mt-3 mb-0 lh-lg text-secondary"><%= listing.description %></p>
       </div>
-      <button class="carousel-control-prev" type="button" data-bs-target="#listingImagesCarousel" data-bs-slide="prev">
-        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Previous</span>
-      </button>
-      <button class="carousel-control-next" type="button" data-bs-target="#listingImagesCarousel" data-bs-slide="next">
-        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Next</span>
-      </button>
+
+      <% if(currUser && listing.owner && currUser._id.equals(listing.owner._id)){ %>
+        <div class="btns mt-4 pt-3 border-top">
+          <a href="/listings/<%=listing._id%>/edit" class="btn btn-dark edit-btn">
+            <i class="fa-regular fa-pen-to-square me-1"></i>Edit
+          </a>
+          <form method="POST" action="/listings/<%=listing._id%>?_method=DELETE" class="m-0">
+            <button class="btn btn-dark del-btn">
+              <i class="fa-regular fa-trash-can me-1"></i>Delete
+            </button>
+          </form>
+        </div>
+      <% } %>
     </div>
-    <div class="d-flex flex-wrap gap-2 mt-2">
-      <% listingImages.forEach((img, idx) => { %>
-        <img src="<%= img.url %>" data-bs-target="#listingImagesCarousel" data-bs-slide-to="<%= idx %>" class="rounded border" style="width: 64px; height: 48px; object-fit: cover; cursor: pointer;" alt="Thumbnail <%= idx + 1 %>">
-      <% }) %>
-    </div>
-  <% } else if(listingImages.length === 1) { %>
-    <img src="<%= listingImages[0].url %>" 
-    class="card-img-top show-image" 
-    alt="Listing image" style="height: 25rem; object-fit: cover;">
-  <% } %>
 
-  <div class="card-body">
-    <p class="card-text"> Owned by :  
-        <%= listing.owner ? listing.owner.username : "Unknown User" %>
-        
-    <p class="card-text"> <%=listing.description%> </p> 
-    <p class="card-text"> &#8377 <%= listing.price.toLocaleString("en-IN") %> </p> 
-    <p class="card-text"> <%=listing.location%> </p> 
-    <p class="card-text">  <%=listing.country%> </p> 
+    <div class="show-card mt-4 reveal-on-scroll">
+      <% if(currUser){ %>
+        <h4 class="fw-bold mb-3">Leave a review</h4>
+        <form action="/listings/<%=listing.id%>/reviews" method="POST" novalidate class="needs-validation">
+          <div class="mb-3">
+            <fieldset class="starability-slot">
+              <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="0" checked aria-label="No rating." />
+              <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+              <label for="first-rate1" title="Terrible">1 star</label>
+              <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+              <label for="first-rate2" title="Not good">2 stars</label>
+              <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+              <label for="first-rate3" title="Average">3 stars</label>
+              <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+              <label for="first-rate4" title="Very good">4 stars</label>
+              <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+              <label for="first-rate5" title="Amazing">5 stars</label>
+            </fieldset>
+          </div>
 
-</div>
-   </div>
-</div>
+          <div class="mb-3">
+            <label for="comment" class="form-label fw-medium">Comments</label>
+            <textarea id="comment" name="review[comment]" rows="4" class="form-control" placeholder="Share your experience..." required></textarea>
+            <div class="invalid-feedback">Please add some comment for review!</div>
+          </div>
+          <button class="btn btn-brand">Submit Review</button>
+        </form>
+        <hr class="my-4">
+      <% } %>
 
-<%if(currUser && currUser._id.equals(listing.owner._id)){%>
- <div class="btns d-flex flex-wrap gap-2"" >
-    <a href="/listings/<%=listing._id%>/edit" 
-        class="btn btn-dark edit-btn">
-        Edit
-    </a>
-
-    <form method="POST" action="/listings/<%=listing._id%>?_method=DELETE">
-        <button class="btn btn-dark del-btn">
-      Delete
-    </button>
-    </form>
-    </div>
-    <%}%>
-
-    
-    <div class="col-8 offset-2 mb-3 ">
-        <hr>
-        <% if(currUser){ %>
-    <h4>Leave a review</h4>
-        <form action="/listings/<%=listing.id%>/reviews" method="POST"
-            novalidate class="needs-validation">
-
-            
-        <div class="mb-3 mt-3">
-    <fieldset class="starability-slot">
-  <input type="radio" id="no-rate" 
-  class="input-no-rate" 
-  name="review[rating]" value="0" 
-  checked 
-  aria-label="No rating." />
-
-  <input type="radio" id="first-rate1" name="review[rating]" value="1" />
-  <label for="first-rate1" title="Terrible">1 star</label>
-  <input type="radio" id="first-rate2" name="review[rating]" value="2" />
-  <label for="first-rate2" title="Not good">2 stars</label>
-  <input type="radio" id="first-rate3" name="review[rating]" value="3" />
-  <label for="first-rate3" title="Average">3 stars</label>
-  <input type="radio" id="first-rate4" name="review[rating]" value="4" />
-  <label for="first-rate4" title="Very good">4 stars</label>
-  <input type="radio" id="first-rate5" name="review[rating]" value="5" />
-  <label for="first-rate5" title="Amazing">5 stars</label>
-</fieldset>
-</div>
-
-            <div class="mb-3 mt-3">
-            <label for="comment" class="form-label">Comments</label>
-            <textarea id="comment" name="review[comment]"
-             rows="5" cols="30"
-             class="form-control"
-             required></textarea>
-             <div class="invalid-feedback">Please add some comment for review!</div>
+      <% if(listing.reviews.length > 0){ %>
+        <h4 class="fw-bold mb-3">All reviews (<%= listing.reviews.length %>)</h4>
+        <div class="row g-3 mb-4">
+          <% for(review of listing.reviews){ %>
+            <div class="col-md-6 reveal-on-scroll">
+              <div class="card review-card h-100 p-3">
+                <div class="card-body p-0">
+                  <h6 class="card-title fw-bold mb-2">@<%= review.author.username %></h6>
+                  <p class="starability-result card-text mb-2" data-rating="<%=review.rating%>"></p>
+                  <p class="card-text text-secondary mb-3"><%=review.comment%></p>
+                  <% if(currUser && review.author && currUser._id.equals(review.author._id)){ %>
+                    <form method="POST" action="/listings/<%=listing._id%>/reviews/<%=review.id%>?_method=DELETE">
+                      <button class="btn btn-dark btn-sm del-btn">Delete</button>
+                    </form>
+                  <% } %>
+                </div>
+              </div>
             </div>
-            <button class="btn btn-outline-dark">Submit</button>
-        </form>
-
-        <hr>
-<% } %>
-
-    <% if(listing.reviews.length > 0){%>
-     <div class="row">
-    <p><b>All reviews</b></p>
-    <%for(review of listing.reviews){%>
-    <div class="col-lg-6 col-md-6 col-sm-12 col-12">
-    <div class="card ms-3 mb-3 review-card">
-        <div class="card-body">
-            <h5 class="card-title">@<%= review.author.username %></h5>
-            <p class="starability-result card-text" data-rating="<%=review.rating%>"></p>
-            <p class="card-text"> <%=review.comment%> </p>
-      <%  if(review.author.username == listing.owner.username){ %>
-        <form 
-        class="mb-3"  method="POST"
-         action="/listings/<%=listing._id%>/reviews/<%=review.id%>?_method=DELETE">
-            <button class="btn btn-dark btn-sm">Delete</button>
-        </form>
-        <%}%>
+          <% } %>
         </div>
-        </div>
+      <% } %>
+
+      <h4 class="fw-bold mb-2">Where you'll be</h4>
+      <div id="map" style="width: 100%; height: 380px; border-radius: 1rem; margin-top: 12px;"></div>
     </div>
-    
-    <%}%>
-    <%}%>
-
-<p><h4>Where you will we!</h4></p>
-<!-- Map Container -->
-<div id="map" style="width: 100%; height: 400px; border-radius: 12px; margin-top: 20px;"></div>
+  </div>
+</div>
 
 <script>
   const mapToken = "<%= mapToken %>";
   const listing = <%- JSON.stringify(listing) %>;
 </script>
-
 <script src="/js/map.js"></script>
-
-</div>
-</div>

@@ -1,7 +1,12 @@
 <% layout("/layouts/boilerplate") %>
-<br><br><br>
-<div class="row mt-5">
-<div class="alert alert-danger" role="alert">
-  <p><%=message%></p>
-</div>
+
+<div class="row my-5">
+  <div class="col-md-6 mx-auto">
+    <div class="form-card text-center">
+      <i class="fa-solid fa-triangle-exclamation fa-3x text-danger mb-3"></i>
+      <h4 class="fw-bold mb-2">Something went wrong</h4>
+      <p class="text-muted mb-4"><%= message %></p>
+      <a href="/listings" class="btn btn-brand">Back to Explore</a>
+    </div>
+  </div>
 </div>

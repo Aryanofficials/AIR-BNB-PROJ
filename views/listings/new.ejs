@@ -1,101 +1,74 @@
-<% layout("/layouts/boilerplate")%> 
-<body>
-    <div class="row">
-    <div class="col-8 offset-2">
-             <br><br>
-    <h3>Create new listing :</h3>
+<% layout("/layouts/boilerplate")%>
 
-    <form method="POST" action="/listings" novalidate 
-    class="needs-validation"
-    enctype="multipart/form-data"
-    >
+<div class="row my-4">
+  <div class="col-lg-8 col-md-10 col-12 mx-auto">
+    <div class="form-card">
+      <h3 class="fw-bold mb-1">Create a new listing</h3>
+      <p class="text-muted mb-4">Share your space and upload multiple photos to attract guests.</p>
+
+      <form method="POST" action="/listings" novalidate class="needs-validation" enctype="multipart/form-data">
         <div class="mb-3">
-     <label for="title" class="form-label">Title</label>
-     <input name="listing[title]" type="text" 
-     placeholder="Enter title" 
-     class="form-control"
-     required>
-     <div class="valid-feedback">Title looks good</div>
-     </div>
+          <label for="title" class="form-label fw-medium">Title</label>
+          <input name="listing[title]" id="title" type="text" placeholder="Add a catchy title" class="form-control" required>
+          <div class="valid-feedback">Title looks good!</div>
+        </div>
 
-     <div class="mb-3">
-     <label for="description" class="form-label">Description</label>
-     <textarea name="listing[description]" 
-     placeholder="Enter description" 
-     class="form-control"
-     required ></textarea>
-     <div class="invalid-feedback">Please enter a short description</div>
-     </div>
-     
-     <div class="mb-3">
-          <label for="images" class="form-label">Upload Images (select multiple — 4 to 5+ photos recommended)</label>
-     <input name="listing[images]"
-     id="images"
-     type="file"
-     class="form-control"
-     accept="image/*"
-     multiple
-     data-max-files="12"
-     >
-     <div id="image-count" class="form-text"></div>
-     <div id="image-preview" class="row g-2 mt-2"></div>
-     </div>
+        <div class="mb-3">
+          <label for="description" class="form-label fw-medium">Description</label>
+          <textarea name="listing[description]" id="description" rows="4" placeholder="Describe what makes your place special..." class="form-control" required></textarea>
+          <div class="invalid-feedback">Please enter a short description</div>
+        </div>
 
-     <div class="row ">
-     <div class="mb-3 col-md-4">
-          <label for="price" class="form-label">Price</label>
-     <input name="listing[price]" 
-     placeholder="Enter price" 
-     class="form-control"
-     required>
-     <div class="invalid-feedback">Please enter a valid price</div>
-     </div>
+        <div class="mb-3">
+          <label for="images" class="form-label fw-medium">Upload Images (select multiple &mdash; 4 to 5+ photos recommended)</label>
+          <input name="listing[images]" id="images" type="file" class="form-control" accept="image/*" multiple data-max-files="12">
+          <div id="image-count" class="form-text"></div>
+          <div id="image-preview" class="row g-2 mt-2"></div>
+        </div>
 
-     <div class="mb-3 col-md-8">
-          <label for="country" class="form-label">Country</label>
-     <input name="listing[country]" type="text" 
-     placeholder="Enter country" 
-     class="form-control" 
-     required >
-     <div class="invalid-feedback">Country name is required</div>
-     </div>
-     </div>
+        <div class="row">
+          <div class="mb-3 col-md-4">
+            <label for="price" class="form-label fw-medium">Price (&#8377; / night)</label>
+            <input name="listing[price]" id="price" type="number" min="0" placeholder="1200" class="form-control" required>
+            <div class="invalid-feedback">Please enter a valid price</div>
+          </div>
 
-     <div class="mb-3">
-          <label for="location" class="form-label">Location</label>
-     <input name="listing[location]" type="text"
-      placeholder="Enter location" 
-      class="form-control"
-      required >
-      <div class="invalid-feedback">Location name is required</div>
-     </div>
-     <div class="mb-3">
-    <label for="category" class="form-label">Category</label>
+          <div class="mb-3 col-md-8">
+            <label for="country" class="form-label fw-medium">Country</label>
+            <input name="listing[country]" id="country" type="text" placeholder="India" class="form-control" required>
+            <div class="invalid-feedback">Country name is required</div>
+          </div>
+        </div>
 
-    <select
-        name="listing[category]"
-        id="category"
-        class="form-select"
-        required
-    >
-        <option value="" disabled selected>Choose a category</option>
-        <option value="Trending">Trending</option>
-        <option value="Room">Room</option>
-        <option value="Iconic cities">Iconic cities</option>
-        <option value="Mountains">Mountains</option>
-        <option value="Castles">Castles</option>
-        <option value="Amazing Pools">Amazing Pools</option>
-        <option value="Camping">Camping</option>
-        <option value="Farms">Farms</option>
-        <option value="Arctic">Arctic</option>
-        <option value="Domes">Domes</option>
-    </select>
+        <div class="row">
+          <div class="mb-3 col-md-6">
+            <label for="location" class="form-label fw-medium">Location</label>
+            <input name="listing[location]" id="location" type="text" placeholder="Jaipur, Rajasthan" class="form-control" required>
+            <div class="invalid-feedback">Location name is required</div>
+          </div>
+
+          <div class="mb-3 col-md-6">
+            <label for="category" class="form-label fw-medium">Category</label>
+            <select name="listing[category]" id="category" class="form-select" required>
+              <option value="" disabled selected>Choose a category</option>
+              <option value="Trending">Trending</option>
+              <option value="Room">Room</option>
+              <option value="Iconic cities">Iconic cities</option>
+              <option value="Mountains">Mountains</option>
+              <option value="Castles">Castles</option>
+              <option value="Amazing Pools">Amazing Pools</option>
+              <option value="Camping">Camping</option>
+              <option value="Farms">Farms</option>
+              <option value="Arctic">Arctic</option>
+              <option value="Domes">Domes</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-brand mt-2 px-4">Create Listing</button>
+      </form>
+    </div>
+  </div>
 </div>
-     <br><br>
-     <button class="btn btn-dark add-btn">Add</button>
-          <br><br>
-    </form>
-    </div>
-    </div>
-    <script src="/js/imagePreview.js"></script>
-</body>
+
+<script src="/js/imagePreview.js"></script>
