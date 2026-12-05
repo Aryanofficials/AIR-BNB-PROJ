@@ -14,7 +14,7 @@ router.route("/") //router.route() is used in Express to handle multiple HTTP me
 .get(wrapAsync(listingControllers.index))//  (Index route) => Get req to get all the data on page:
 .post( // Create new route
     isLoggedIn,
-    upload.single("listing[image]"),
+    upload.array("listing[images]", 12),
     validateListing, // We add this method as a middle here;
     wrapAsync(listingControllers.createListings));
 
@@ -26,8 +26,8 @@ router.route("/:id")
 .put(// Update route:
     isLoggedIn,
     isOwner,
+    upload.array("listing[images]", 12),
     validateListing,//This validate listing is a Joi validation middleware for server side validation;
-    upload.single("listing[image]"),
      wrapAsync(listingControllers.updateListing))
 .delete(isLoggedIn, // Delete route;
     isOwner,

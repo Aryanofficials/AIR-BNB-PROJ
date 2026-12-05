@@ -12,6 +12,12 @@ module.exports.listingSchema = Joi.object({//Means inside Joi we have to be an o
        image: Joi.object({
     url: Joi.string().allow("", null)
 }).optional(),
+       images: Joi.array().items(
+           Joi.object({
+               url: Joi.string().allow("", null),
+               filename: Joi.string().allow("", null)
+           })
+       ).optional(),
  category: Joi.string()
       .valid(
         "Trending",
@@ -23,10 +29,12 @@ module.exports.listingSchema = Joi.object({//Means inside Joi we have to be an o
         "Camping",
         "Farms",
         "Arctic",
+        "Domes",
         "Boats"
       )
-      .required(),
-    }).required() //this listing obj is always require
+      .optional(),
+    }).required(), //this listing obj is always require
+    deleteImages: Joi.array().items(Joi.string()).optional(),
 });
 
 

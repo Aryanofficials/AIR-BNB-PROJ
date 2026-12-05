@@ -60,7 +60,7 @@ const sessionOptions = {
     resave : false,//The session will NOT be saved again if it wasn’t modified. Saves database/storage operations → better performance. IF resave: true (opposite behavior):Session is saved on every request, even if unchanged Can cause Extra load on your session store (DB, memory, etc.)
     saveUninitialized : true, //A session is created and saved even if you didn’t store any data in it. Example: User visits your site → session gets saved immediately. saveUninitialized: false means: Session is NOT saved until you actually store something in it. Eg: req.session.username = "Aryan";
     cookie : {
-      expires : Date.now() + 7 * 24 * 60 * 60 * 1000,
+      expires : Date.now() + 7 * 24 * 60 * 60 * 1000, //This Date.now() method return the current date in milli seconds and we set this cookie for 1 week so here we have 7 days 24 hrs, 60 min, 60 sec, 1000 milli secs.
       maxAge : 7 * 24 * 60 * 60 * 1000,
       httpOnly : true,
     },

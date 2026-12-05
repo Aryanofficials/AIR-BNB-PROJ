@@ -28,11 +28,17 @@
      </div>
      
      <div class="mb-3">
-          <label for="image" class="form-label">Upload Image</label>
-     <input name="listing[image]" 
+          <label for="images" class="form-label">Upload Images (select multiple — 4 to 5+ photos recommended)</label>
+     <input name="listing[images]"
+     id="images"
      type="file"
      class="form-control"
+     accept="image/*"
+     multiple
+     data-max-files="12"
      >
+     <div id="image-count" class="form-text"></div>
+     <div id="image-preview" class="row g-2 mt-2"></div>
      </div>
 
      <div class="row ">
@@ -91,4 +97,5 @@
     </form>
     </div>
     </div>
+    <script src="/js/imagePreview.js"></script>
 </body>

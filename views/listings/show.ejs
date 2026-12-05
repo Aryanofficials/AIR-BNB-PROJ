@@ -6,9 +6,44 @@
 
     <div class="card col-lg-6 col-md-8 col-sm-12 mx-auto listing-card">
         <h3> <%=listing.title%> </h3>
-  <img src="<%=listing.image.url%>" 
-  class="card-img-top show-image" 
-  alt="Listing image" style="height: 25rem;>
+  <%
+    const listingImages = (listing.images && listing.images.length > 0)
+      ? listing.images
+      : (listing.image && listing.image.url ? [listing.image] : []);
+  %>
+  <% if(listingImages.length > 1){ %>
+    <div id="listingImagesCarousel" class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-indicators">
+        <% listingImages.forEach((img, idx) => { %>
+          <button type="button" data-bs-target="#listingImagesCarousel" data-bs-slide-to="<%= idx %>" class="<%= idx === 0 ? 'active' : '' %>" aria-current="<%= idx === 0 ? 'true' : 'false' %>" aria-label="Slide <%= idx + 1 %>"></button>
+        <% }) %>
+      </div>
+      <div class="carousel-inner rounded">
+        <% listingImages.forEach((img, idx) => { %>
+          <div class="carousel-item <%= idx === 0 ? 'active' : '' %>">
+            <img src="<%= img.url %>" class="d-block w-100 show-image" alt="Listing image <%= idx + 1 %>" style="height: 25rem; object-fit: cover;">
+          </div>
+        <% }) %>
+      </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#listingImagesCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#listingImagesCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+      </button>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-2">
+      <% listingImages.forEach((img, idx) => { %>
+        <img src="<%= img.url %>" data-bs-target="#listingImagesCarousel" data-bs-slide-to="<%= idx %>" class="rounded border" style="width: 64px; height: 48px; object-fit: cover; cursor: pointer;" alt="Thumbnail <%= idx + 1 %>">
+      <% }) %>
+    </div>
+  <% } else if(listingImages.length === 1) { %>
+    <img src="<%= listingImages[0].url %>" 
+    class="card-img-top show-image" 
+    alt="Listing image" style="height: 25rem; object-fit: cover;">
+  <% } %>
 
   <div class="card-body">
     <p class="card-text"> Owned by :  

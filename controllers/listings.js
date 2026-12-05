@@ -1,4 +1,5 @@
 const Listing = require("../models/listing");
+const { cloudinary } = require("../cloudConfig.js");
 
 // Index route;
 // Index route
@@ -55,15 +56,16 @@ module.exports.createListings = async (req,res)=>{
 // let url = req.file.path; //here we extract url from req.file.path;
 // let filename = req.file.filename; //here we extract url from req.file.filename;
 //   let {title, description, price, location, country} = body.params; // We can also write an alternative of this which more compact to write in which we accessing the Listing obj which we created inside name field inside new.ejs;
-let url;
-let filename;
+const defaultImage = {
+    url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrNvUtoax4idRkGcNKJdgRUO2SyO8bBD6FcJo_WQ-ZqUiYhmzVr5b8ZFc&s=10",
+    filename: "default-image"
+};
 
-if(req.file){
-    url = req.file.path;
-    filename = req.file.filename;
+let images = [];
+if(req.files && req.files.length > 0){
+    images = req.files.map((f) => ({ url: f.path, filename: f.filename }));
 } else {
-    url = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrNvUtoax4idRkGcNKJdgRUO2SyO8bBD6FcJo_WQ-ZqUiYhmzVr5b8ZFc&s=10";
-    filename = "default-image";
+    images = [defaultImage];
 }
 const location = req.body.listing.location;
 const response = await axios.get(
@@ -83,7 +85,8 @@ newListing.geometry = {
   };
 
 newListing.owner = req.user._id;// Because we know that passpost stores the user related information inside the req.user and inside that we have an _id value where we have the information about our current user:
-newListing.image = {url, filename};
+newListing.images = images;
+newListing.image = images[0];
 
 await newListing.save();
 req.flash("success", "New Listing Created!");
@@ -97,22 +100,57 @@ module.exports.renderEditForm = async (req,res)=>{
     req.flash("error", "The listing you requested was deleted!");
     return res.redirect("/listings");
     }
-    let originalImageUrl = listing.image.url;
-    originalImageUrl = originalImageUrl.replace("/upload", "/upload/h_100,w_150");  
-    res.render("listings/edit.ejs", {listing, originalImageUrl});
+    const existingImages = (listing.images && listing.images.length > 0)
+        ? listing.images
+        : (listing.image && listing.image.url ? [listing.image] : []);
+    const originalImages = existingImages.map((img) => ({
+        url: img.url.replace("/upload", "/upload/h_150,w_200"),
+        filename: img.filename
+    }));
+    res.render("listings/edit.ejs", {listing, originalImages});
 };
 
 module.exports.updateListing = async(req, res)=>{
     let {id} = req.params;
-   let listing = await Listing.findByIdAndUpdate(id,{...req.body.listing});
-// { new: true, runValidators: true }); // {...req.body.listing} uses the spread operator to copy all properties of the listing object into a new object.
+   let listing = await Listing.findByIdAndUpdate(id,{...req.body.listing}, { new: true });
 
-if(typeof req.file !== "undefined"){ //typeof is use to check the value of any variable, is that variable is undefined or not.
-let url = req.file.path;
-let filename = req.file.filename;
-listing.image = {url, filename};
-await listing.save();
-}
+   if((!listing.images || listing.images.length === 0) && listing.image && listing.image.url){
+       listing.images = [{ url: listing.image.url, filename: listing.image.filename }];
+   }
+
+   if(req.files && req.files.length > 0){
+       const newImages = req.files.map((f) => ({ url: f.path, filename: f.filename }));
+       listing.images.push(...newImages);
+   }
+
+   if(req.body.deleteImages && req.body.deleteImages.length > 0){
+       const deleteList = Array.isArray(req.body.deleteImages)
+           ? req.body.deleteImages
+           : [req.body.deleteImages];
+       for(let filename of deleteList){
+           if(filename && filename !== "default-image" && filename !== "listingimage"){
+               try {
+                   await cloudinary.uploader.destroy(filename);
+               } catch (err) {
+                   console.log("Cloudinary delete warning:", err.message);
+               }
+           }
+       }
+       listing.images = listing.images.filter((img) => !deleteList.includes(img.filename));
+   }
+
+   if(listing.images.length > 0){
+       listing.image = listing.images[0];
+   } else {
+       const defaultImage = {
+           url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrNvUtoax4idRkGcNKJdgRUO2SyO8bBD6FcJo_WQ-ZqUiYhmzVr5b8ZFc&s=10",
+           filename: "default-image"
+       };
+       listing.images = [defaultImage];
+       listing.image = defaultImage;
+   }
+
+   await listing.save();
 req.flash("success", "Listing Updated!"); 
 res.redirect(`/listings/${id}`);
 };

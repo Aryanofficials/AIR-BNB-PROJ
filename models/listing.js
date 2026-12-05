@@ -16,6 +16,13 @@ const listingschema = Schema({
         filename: String,
     },
 
+    images: [
+        {
+            url: String,
+            filename: String,
+        },
+    ],
+
     price :{ 
     type : Number,
     required: true,
