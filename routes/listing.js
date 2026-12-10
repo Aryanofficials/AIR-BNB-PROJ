@@ -8,13 +8,25 @@ const listingControllers = require("../controllers/listings");
 const multer  = require('multer'); //Multer is a node.js middleware for handling multipart/form-data, which is primarily used for uploading files. It is written on top of busboy for maximum efficiency.
 const {storage} = require("../cloudConfig.js");
 const upload = multer({storage}); //NOTE: Multer will not process any form which is not multipart (multipart/form-data).
-// In above 2 lines, In very first line we use multer to pasre form data and in 2nd line multer extract the files from form data and saves that files in a uplaoad named folder (That upload folder is automatically created by muter)
+
+const listingUpload = upload.fields([
+    { name: "exteriorImages", maxCount: 5 },
+    { name: "hallImages", maxCount: 5 },
+    { name: "kitchenImages", maxCount: 5 },
+    { name: "bedroomImages", maxCount: 5 },
+    { name: "bathroomImages", maxCount: 5 },
+    { name: "exteriorPano", maxCount: 1 },
+    { name: "hallPano", maxCount: 1 },
+    { name: "kitchenPano", maxCount: 1 },
+    { name: "bedroomPano", maxCount: 1 },
+    { name: "bathroomPano", maxCount: 1 },
+]);
 
 router.route("/") //router.route() is used in Express to handle multiple HTTP methods for the same route path in a cleaner way.
 .get(wrapAsync(listingControllers.index))//  (Index route) => Get req to get all the data on page:
 .post( // Create new route
     isLoggedIn,
-    upload.array("listing[images]", 12),
+    listingUpload,
     validateListing, // We add this method as a middle here;
     wrapAsync(listingControllers.createListings));
 
@@ -26,7 +38,7 @@ router.route("/:id")
 .put(// Update route:
     isLoggedIn,
     isOwner,
-    upload.array("listing[images]", 12),
+    listingUpload,
     validateListing,//This validate listing is a Joi validation middleware for server side validation;
      wrapAsync(listingControllers.updateListing))
 .delete(isLoggedIn, // Delete route;

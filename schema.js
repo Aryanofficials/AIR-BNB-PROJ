@@ -15,7 +15,17 @@ module.exports.listingSchema = Joi.object({//Means inside Joi we have to be an o
        images: Joi.array().items(
            Joi.object({
                url: Joi.string().allow("", null),
-               filename: Joi.string().allow("", null)
+               filename: Joi.string().allow("", null),
+               room: Joi.string().allow("", null),
+               label: Joi.string().allow("", null)
+           })
+       ).optional(),
+       panoramaImages: Joi.array().items(
+           Joi.object({
+               url: Joi.string().allow("", null),
+               filename: Joi.string().allow("", null),
+               room: Joi.string().allow("", null),
+               label: Joi.string().allow("", null)
            })
        ).optional(),
  category: Joi.string()
@@ -35,6 +45,7 @@ module.exports.listingSchema = Joi.object({//Means inside Joi we have to be an o
       .optional(),
     }).required(), //this listing obj is always require
     deleteImages: Joi.array().items(Joi.string()).optional(),
+    deletePanoramas: Joi.array().items(Joi.string()).optional(),
 });
 
 

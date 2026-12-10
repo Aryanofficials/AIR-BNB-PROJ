@@ -1,0 +1,67 @@
+<%
+  const roomSteps = [
+    { step: 1, key: "exterior", title: "Exterior & House Surrounding", icon: "fa-house-chimney", hint: "Front view of the building, gate, parking, or neighborhood", imageField: "exteriorImages", panoField: "exteriorPano" },
+    { step: 2, key: "hall", title: "Hall / Living Room", icon: "fa-couch", hint: "Main sitting area, sofa, TV, and natural lighting", imageField: "hallImages", panoField: "hallPano" },
+    { step: 3, key: "kitchen", title: "Kitchen", icon: "fa-kitchen-set", hint: "Cooking counter, appliances, and dining setup", imageField: "kitchenImages", panoField: "kitchenPano" },
+    { step: 4, key: "bedroom", title: "Bedroom", icon: "fa-bed", hint: "Bed, wardrobe, windows, and AC/balcony view", imageField: "bedroomImages", panoField: "bedroomPano" },
+    { step: 5, key: "bathroom", title: "Bathroom", icon: "fa-bath", hint: "Shower, sink, mirror, and cleanliness", imageField: "bathroomImages", panoField: "bathroomPano" },
+  ];
+%>
+
+<div class="mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+    <div>
+      <h5 class="fw-bold mb-0">1 BHK Guided Photo &amp; 360&deg; Tour Upload</h5>
+      <small class="text-muted">Upload in order: Exterior &rarr; Hall &rarr; Kitchen &rarr; Bedroom &rarr; Bathroom</small>
+    </div>
+    <span class="badge rounded-pill text-bg-danger">5-Step Virtual Tour</span>
+  </div>
+
+  <div class="d-flex flex-column gap-3 mt-3">
+    <% roomSteps.forEach((room) => { %>
+      <div class="border rounded-4 p-3 bg-light-subtle">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="badge rounded-circle bg-danger d-inline-flex align-items-center justify-content-center" style="width: 26px; height: 26px;"><%= room.step %></span>
+          <i class="fa-solid <%= room.icon %> text-danger"></i>
+          <span class="fw-bold"><%= room.title %></span>
+          <span class="text-muted small d-none d-sm-inline">&mdash; <%= room.hint %></span>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="<%= room.imageField %>" class="form-label small fw-semibold mb-1">
+              <i class="fa-regular fa-images me-1"></i>Room Photos (up to 5)
+            </label>
+            <input
+              name="<%= room.imageField %>"
+              id="<%= room.imageField %>"
+              type="file"
+              class="form-control form-control-sm room-file-input"
+              accept="image/*"
+              multiple
+              data-max-files="5"
+              data-preview-target="preview-<%= room.imageField %>"
+            >
+            <div id="preview-<%= room.imageField %>" class="row g-2 mt-1"></div>
+          </div>
+
+          <div class="col-md-6">
+            <label for="<%= room.panoField %>" class="form-label small fw-semibold mb-1">
+              <i class="fa-solid fa-vr-cardboard me-1 text-danger"></i>360&deg; Panorama Image (optional)
+            </label>
+            <input
+              name="<%= room.panoField %>"
+              id="<%= room.panoField %>"
+              type="file"
+              class="form-control form-control-sm room-file-input"
+              accept="image/*"
+              data-max-files="1"
+              data-preview-target="preview-<%= room.panoField %>"
+            >
+            <div id="preview-<%= room.panoField %>" class="row g-2 mt-1"></div>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>

@@ -26,7 +26,12 @@
               <% originalImages.forEach((img, index) => { %>
                 <div class="col-6 col-sm-4 col-md-3">
                   <div class="border rounded-3 p-1 text-center bg-light">
-                    <img src="<%= img.url %>" class="img-fluid rounded-2 mb-1" style="height: 110px; width: 100%; object-fit: cover;" alt="Listing image <%= index + 1 %>"/>
+                    <div class="position-relative">
+                      <img src="<%= img.url %>" class="img-fluid rounded-2 mb-1" style="height: 110px; width: 100%; object-fit: cover;" alt="Listing image <%= index + 1 %>"/>
+                      <% if(img.label || (img.room && img.room !== 'other')) { %>
+                        <span class="badge bg-dark bg-opacity-75 position-absolute top-0 start-0 m-1 text-capitalize" style="font-size: 0.68rem;"><%= img.room %></span>
+                      <% } %>
+                    </div>
                     <div class="form-check d-flex justify-content-center gap-1 mb-0">
                       <input class="form-check-input" type="checkbox" name="deleteImages[]" value="<%= img.filename %>" id="delete-img-<%= index %>">
                       <label class="form-check-label small text-danger fw-medium" for="delete-img-<%= index %>">Delete</label>
@@ -40,12 +45,31 @@
           <% } %>
         </div>
 
+        <% if(originalPanoramas && originalPanoramas.length > 0){ %>
         <div class="mb-3">
-          <label for="images" class="form-label fw-medium">Add More Images (select multiple)</label>
-          <input name="listing[images]" id="images" type="file" class="form-control" accept="image/*" multiple data-max-files="12" />
-          <div id="image-count" class="form-text"></div>
-          <div id="image-preview" class="row g-2 mt-2"></div>
+          <label class="form-label fw-medium">
+            <i class="fa-solid fa-vr-cardboard text-danger me-1"></i>Current 360&deg; Panorama Views
+          </label>
+          <div class="row g-2">
+            <% originalPanoramas.forEach((pano, index) => { %>
+              <div class="col-6 col-sm-4">
+                <div class="border rounded-3 p-1 text-center bg-light">
+                  <div class="position-relative">
+                    <img src="<%= pano.url %>" class="img-fluid rounded-2 mb-1" style="height: 95px; width: 100%; object-fit: cover;" alt="360 Panorama <%= pano.label %>"/>
+                    <span class="badge bg-danger position-absolute top-0 start-0 m-1" style="font-size: 0.68rem;">360&deg; <%= pano.label %></span>
+                  </div>
+                  <div class="form-check d-flex justify-content-center gap-1 mb-0">
+                    <input class="form-check-input" type="checkbox" name="deletePanoramas[]" value="<%= pano.filename %>" id="delete-pano-<%= index %>">
+                    <label class="form-check-label small text-danger fw-medium" for="delete-pano-<%= index %>">Delete</label>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          </div>
         </div>
+        <% } %>
+
+        <%- include("../includes/roomUploadSteps.ejs") %>
 
         <div class="row">
           <div class="mb-3 col-md-4">

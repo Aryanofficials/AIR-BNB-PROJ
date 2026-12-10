@@ -1,8 +1,71 @@
 const Listing = require("../models/listing");
 const { cloudinary } = require("../cloudConfig.js");
 
+const ROOM_SECTIONS = [
+    { key: "exterior", label: "Exterior & Surrounding", imageField: "exteriorImages", panoField: "exteriorPano" },
+    { key: "hall", label: "Hall / Living Room", imageField: "hallImages", panoField: "hallPano" },
+    { key: "kitchen", label: "Kitchen", imageField: "kitchenImages", panoField: "kitchenPano" },
+    { key: "bedroom", label: "Bedroom", imageField: "bedroomImages", panoField: "bedroomPano" },
+    { key: "bathroom", label: "Bathroom", imageField: "bathroomImages", panoField: "bathroomPano" },
+];
+
+const ROOM_ORDER_MAP = ROOM_SECTIONS.reduce((acc, sec, idx) => {
+    acc[sec.key] = idx;
+    return acc;
+}, {});
+
+function extractRoomImages(files) {
+    if (!files) return [];
+    const collected = [];
+    for (const sec of ROOM_SECTIONS) {
+        const uploaded = files[sec.imageField] || [];
+        for (const f of uploaded) {
+            collected.push({
+                url: f.path,
+                filename: f.filename,
+                room: sec.key,
+                label: sec.label,
+            });
+        }
+    }
+    return collected;
+}
+
+function extractRoomPanoramas(files) {
+    if (!files) return [];
+    const collected = [];
+    for (const sec of ROOM_SECTIONS) {
+        const uploaded = files[sec.panoField] || [];
+        for (const f of uploaded) {
+            collected.push({
+                url: f.path,
+                filename: f.filename,
+                room: sec.key,
+                label: sec.label,
+            });
+        }
+    }
+    return collected;
+}
+
+function sortByRoomOrder(items) {
+    return items.sort((a, b) => {
+        const orderA = ROOM_ORDER_MAP[a.room] ?? 99;
+        const orderB = ROOM_ORDER_MAP[b.room] ?? 99;
+        return orderA - orderB;
+    });
+}
+
+async function deleteFromCloudinary(filename) {
+    if (!filename || filename === "default-image" || filename === "listingimage") return;
+    try {
+        await cloudinary.uploader.destroy(filename);
+    } catch (err) {
+        console.log("Cloudinary delete warning:", err.message);
+    }
+}
+
 // Index route;
-// Index route
 module.exports.index = async (req, res) => {
     let { search, category } = req.query;
 
@@ -61,12 +124,12 @@ const defaultImage = {
     filename: "default-image"
 };
 
-let images = [];
-if(req.files && req.files.length > 0){
-    images = req.files.map((f) => ({ url: f.path, filename: f.filename }));
-} else {
+let images = extractRoomImages(req.files);
+if(images.length === 0){
     images = [defaultImage];
 }
+const panoramaImages = extractRoomPanoramas(req.files);
+
 const location = req.body.listing.location;
 const response = await axios.get(
   `https://api.maptiler.com/geocoding/${location}.json?key=${process.env.MAP_TOKEN}`
@@ -87,6 +150,7 @@ newListing.geometry = {
 newListing.owner = req.user._id;// Because we know that passpost stores the user related information inside the req.user and inside that we have an _id value where we have the information about our current user:
 newListing.images = images;
 newListing.image = images[0];
+newListing.panoramaImages = panoramaImages;
 
 await newListing.save();
 req.flash("success", "New Listing Created!");
@@ -104,10 +168,18 @@ module.exports.renderEditForm = async (req,res)=>{
         ? listing.images
         : (listing.image && listing.image.url ? [listing.image] : []);
     const originalImages = existingImages.map((img) => ({
-        url: img.url.replace("/upload", "/upload/h_150,w_200"),
-        filename: img.filename
+        url: img.url.replace("/upload", "/upload/h_300,w_250"),
+        filename: img.filename,
+        room: img.room || "other",
+        label: img.label || ""
     }));
-    res.render("listings/edit.ejs", {listing, originalImages});
+    const originalPanoramas = (listing.panoramaImages || []).map((pano) => ({
+        url: pano.url.replace("/upload", "/upload/h_180,w_320"),
+        filename: pano.filename,
+        room: pano.room,
+        label: pano.label
+    }));
+    res.render("listings/edit.ejs", {listing, originalImages, originalPanoramas});
 };
 
 module.exports.updateListing = async(req, res)=>{
@@ -115,12 +187,13 @@ module.exports.updateListing = async(req, res)=>{
    let listing = await Listing.findByIdAndUpdate(id,{...req.body.listing}, { new: true });
 
    if((!listing.images || listing.images.length === 0) && listing.image && listing.image.url){
-       listing.images = [{ url: listing.image.url, filename: listing.image.filename }];
+       listing.images = [{ url: listing.image.url, filename: listing.image.filename, room: "other" }];
    }
 
-   if(req.files && req.files.length > 0){
-       const newImages = req.files.map((f) => ({ url: f.path, filename: f.filename }));
+   const newImages = extractRoomImages(req.files);
+   if(newImages.length > 0){
        listing.images.push(...newImages);
+       listing.images = sortByRoomOrder(listing.images);
    }
 
    if(req.body.deleteImages && req.body.deleteImages.length > 0){
@@ -128,15 +201,37 @@ module.exports.updateListing = async(req, res)=>{
            ? req.body.deleteImages
            : [req.body.deleteImages];
        for(let filename of deleteList){
-           if(filename && filename !== "default-image" && filename !== "listingimage"){
-               try {
-                   await cloudinary.uploader.destroy(filename);
-               } catch (err) {
-                   console.log("Cloudinary delete warning:", err.message);
-               }
-           }
+           await deleteFromCloudinary(filename);
        }
        listing.images = listing.images.filter((img) => !deleteList.includes(img.filename));
+   }
+
+   if(!listing.panoramaImages){
+       listing.panoramaImages = [];
+   }
+
+   if(req.body.deletePanoramas && req.body.deletePanoramas.length > 0){
+       const deletePanoList = Array.isArray(req.body.deletePanoramas)
+           ? req.body.deletePanoramas
+           : [req.body.deletePanoramas];
+       for(let filename of deletePanoList){
+           await deleteFromCloudinary(filename);
+       }
+       listing.panoramaImages = listing.panoramaImages.filter((p) => !deletePanoList.includes(p.filename));
+   }
+
+   const newPanoramas = extractRoomPanoramas(req.files);
+   if(newPanoramas.length > 0){
+       for(const pano of newPanoramas){
+           const existingIdx = listing.panoramaImages.findIndex((p) => p.room === pano.room);
+           if(existingIdx !== -1){
+               await deleteFromCloudinary(listing.panoramaImages[existingIdx].filename);
+               listing.panoramaImages[existingIdx] = pano;
+           } else {
+               listing.panoramaImages.push(pano);
+           }
+       }
+       listing.panoramaImages = sortByRoomOrder(listing.panoramaImages);
    }
 
    if(listing.images.length > 0){

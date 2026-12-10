@@ -1,4 +1,4 @@
-if(process.env.NODE_ENV != "production"){
+if(process.env.NODE_ENV != "production"){ //We cant acces envoirmental directly from.env file so for that we use a 3rd party library of npm called dotenv. This integrated .env file with with backend
 require('dotenv').config();
 }
 
@@ -68,7 +68,7 @@ const sessionOptions = {
 
 app.use(session(sessionOptions));
 app.use(flash());
-passport.use(new LocalStrategy(User.authenticate()));// It means inside passport all the localStratgeys we made means all teh users and requestes are authenticated by local stratgey. And for this we use out authenticate method;
+passport.use(new LocalStrategy(User.authenticate()));// It means inside passport all the localStratgeys we made means all the users and requestes are authenticated by local stratgey. And for this we use out authenticate method;
 
 passport.serializeUser(User.serializeUser()); // Serialize means to store all the info about user inside a session;
 passport.deserializeUser(User.deserializeUser());// Means to unstore all the info about the user from session; 
@@ -83,17 +83,6 @@ app.use((req, res, next)=>{ // Define middleware for flash
     res.locals.currUser = req.user;
     next();
 });
-
-
-// app.get("/demouser", async(req,res)=>{ // Here we create a fake user and then save it in DB using regester method.
-//     let fakeUser = new User({
-//         email : "student@gmail.com",
-//         username : "delta-student"
-//     });
-
-//     let registeredUser = await User.register(fakeUser, "helloworld");//This regester method automatically going to save our fakeUser with the given password in DB; 
-//     res.send(registeredUser);
-// });
 
 app.get("/", (req, res) => {
     res.redirect("/listings");

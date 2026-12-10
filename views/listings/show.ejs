@@ -32,8 +32,13 @@
           </div>
           <div class="carousel-inner rounded-4 shadow-sm">
             <% listingImages.forEach((img, idx) => { %>
-              <div class="carousel-item <%= idx === 0 ? 'active' : '' %>">
+              <div class="carousel-item <%= idx === 0 ? 'active' : '' %> position-relative">
                 <img src="<%= img.url %>" class="d-block w-100 show-image" alt="Listing image <%= idx + 1 %>" style="height: 26rem;">
+                <% if(img.label || (img.room && img.room !== 'other')) { %>
+                  <span class="badge bg-dark bg-opacity-75 position-absolute top-0 start-0 m-3 px-3 py-2 rounded-pill">
+                    <%= img.label || img.room %>
+                  </span>
+                <% } %>
               </div>
             <% }) %>
           </div>
@@ -82,6 +87,43 @@
         </div>
       <% } %>
     </div>
+
+    <% if(listing.panoramaImages && listing.panoramaImages.length > 0){ %>
+      <div class="show-card mt-4 reveal-on-scroll">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h4 class="fw-bold mb-1">
+              <i class="fa-solid fa-vr-cardboard text-danger me-2"></i>360&deg; Virtual Room Tour
+            </h4>
+            <p class="text-muted small mb-0">Drag to look around &bull; Scroll to zoom &bull; Click arrows or room tabs to move between rooms</p>
+          </div>
+          <span id="tour-active-label" class="badge rounded-pill text-bg-dark px-3 py-2">
+            <%= listing.panoramaImages[0].label || listing.panoramaImages[0].room %>
+          </span>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <% listing.panoramaImages.forEach((pano, idx) => { %>
+            <button type="button" class="btn btn-sm tour-room-btn <%= idx === 0 ? 'btn-brand' : 'btn-outline-dark' %> rounded-pill px-3" data-room="<%= pano.room %>">
+              <%= idx + 1 %>. <%= pano.label || pano.room %>
+            </button>
+          <% }) %>
+        </div>
+
+        <div id="panorama-viewer" class="rounded-4 overflow-hidden shadow-sm" style="width: 100%; height: 430px;"></div>
+
+        <% if(listing.panoramaImages.length > 1){ %>
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <button type="button" id="tour-prev-btn" class="btn btn-outline-dark btn-sm rounded-pill px-3" disabled>
+              <i class="fa-solid fa-arrow-left me-1"></i>Previous Room
+            </button>
+            <button type="button" id="tour-next-btn" class="btn btn-brand btn-sm rounded-pill px-3">
+              Next Room<i class="fa-solid fa-arrow-right ms-1"></i>
+            </button>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
 
     <div class="show-card mt-4 reveal-on-scroll">
       <% if(currUser){ %>
@@ -146,3 +188,4 @@
   const listing = <%- JSON.stringify(listing) %>;
 </script>
 <script src="/js/map.js"></script>
+<script src="/js/virtualTour.js"></script>

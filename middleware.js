@@ -14,7 +14,7 @@ module.exports.isLoggedIn = (req,res,next)=>{
 };
 
 module.exports.saveRedirectUrl = (req, res, next)=>{// Here we write this function to save req.session.redirectUrl inside our locals. 
-    if(req.session.redirectUrl){ //Because due to passport it automatically delete (.redirectUrl) from (req.session) and it shows null value. But when we store this inside our locals the passport not able to delete it because passpost does not have the excess of locals.
+    if(req.session.redirectUrl){ //Because due to passport it automatically delete (.redirectUrl) from (req.session) and it shows null value. But when we store this inside our locals, so that the passport not able to delete it because passpost does not have the excess of locals.
         res.locals.redirectUrl = req.session.redirectUrl;
     }       
     next();

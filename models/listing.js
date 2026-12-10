@@ -20,6 +20,25 @@ const listingschema = Schema({
         {
             url: String,
             filename: String,
+            room: {
+                type: String,
+                enum: ["exterior", "hall", "kitchen", "bedroom", "bathroom", "other"],
+                default: "other",
+            },
+            label: String,
+        },
+    ],
+
+    panoramaImages: [
+        {
+            url: String,
+            filename: String,
+            room: {
+                type: String,
+                enum: ["exterior", "hall", "kitchen", "bedroom", "bathroom"],
+                required: true,
+            },
+            label: String,
         },
     ],
 

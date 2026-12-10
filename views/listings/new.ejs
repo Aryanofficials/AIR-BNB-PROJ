@@ -19,12 +19,7 @@
           <div class="invalid-feedback">Please enter a short description</div>
         </div>
 
-        <div class="mb-3">
-          <label for="images" class="form-label fw-medium">Upload Images (select multiple &mdash; 4 to 5+ photos recommended)</label>
-          <input name="listing[images]" id="images" type="file" class="form-control" accept="image/*" multiple data-max-files="12">
-          <div id="image-count" class="form-text"></div>
-          <div id="image-preview" class="row g-2 mt-2"></div>
-        </div>
+        <%- include("../includes/roomUploadSteps.ejs") %>
 
         <div class="row">
           <div class="mb-3 col-md-4">

@@ -10,7 +10,6 @@ module.exports.signup = async(req,res,next)=>{
    let {username, email, password} = req.body;
    const newUser = new User({username, email});
    const registeredUser = await User.register(newUser, password);
-//    console.log(registeredUser);
     req.login(registeredUser, (err)=>{
        if(err){
         return next(err);
@@ -36,7 +35,7 @@ module.exports.login =  async(req,res)=>{
 };
 
 module.exports.logout = (req, res, next)=>{
-    req.logout((err)=>{//req.logout is a predefined method of passpost which delete the suer from session using serialize or deserializing mothods. req.logout is bassically a callback;
+    req.logout((err)=>{//req.logout is a predefined method of passpost which delete the user from session using serialize or deserializing mothods. req.logout is bassically a callback;
     if(err){
        return next(err);
     }

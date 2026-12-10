@@ -601,4 +601,73 @@ const sampleListings = [
   },
 ];
 
-module.exports = { data: sampleListings };
+const HALL_IMAGES = [
+  "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=75",
+  "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=75",
+  "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1000&q=75",
+  "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1000&q=75",
+  "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=1000&q=75",
+];
+
+const KITCHEN_IMAGES = [
+  "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1000&q=75",
+  "https://images.unsplash.com/photo-1556909114-f6e7ad7d31ef?auto=format&fit=crop&w=1000&q=75",
+  "https://images.unsplash.com/photo-1565538810643-b5bdb714032a?auto=format&fit=crop&w=1000&q=75",
+  "https://images.unsplash.com/photo-1600489000022-c2086d79f9d4?auto=format&fit=crop&w=1000&q=75",
+  "https://images.unsplash.com/photo-1556909212-d5b604d0c90d?auto=format&fit=crop&w=1000&q=75",
+];
+
+const BEDROOM_IMAGES = [
+  "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1000&q=75",
+  "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=1000&q=75",
+  "https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=1000&q=75",
+  "https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=1000&q=75",
+  "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=1000&q=75",
+];
+
+const BATHROOM_IMAGES = [
+  "https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=1000&q=75",
+  "https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&w=1000&q=75",
+  "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1000&q=75",
+  "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&w=1000&q=75",
+  "https://images.unsplash.com/photo-1600566752355-35792bedcfea?auto=format&fit=crop&w=1000&q=75",
+];
+
+function toPanoUrl(url) {
+  const base = url.split("?")[0];
+  return `${base}?auto=format&fit=crop&w=2048&h=1024&q=80`;
+}
+
+const enrichedListings = sampleListings.map((listing, idx) => {
+  const exteriorUrl = listing.image.url;
+  const hallUrl = HALL_IMAGES[idx % HALL_IMAGES.length];
+  const kitchenUrl = KITCHEN_IMAGES[idx % KITCHEN_IMAGES.length];
+  const bedroomUrl = BEDROOM_IMAGES[idx % BEDROOM_IMAGES.length];
+  const bathroomUrl = BATHROOM_IMAGES[idx % BATHROOM_IMAGES.length];
+
+  const orderedRooms = [
+    { room: "exterior", label: "Exterior & Surrounding", url: exteriorUrl },
+    { room: "hall", label: "Hall / Living Room", url: hallUrl },
+    { room: "kitchen", label: "Kitchen", url: kitchenUrl },
+    { room: "bedroom", label: "Bedroom", url: bedroomUrl },
+    { room: "bathroom", label: "Bathroom", url: bathroomUrl },
+  ];
+
+  return {
+    ...listing,
+    images: orderedRooms.map((r) => ({
+      filename: "listingimage",
+      url: r.url,
+      room: r.room,
+      label: r.label,
+    })),
+    panoramaImages: orderedRooms.map((r) => ({
+      filename: "listingpanorama",
+      url: toPanoUrl(r.url),
+      room: r.room,
+      label: r.label,
+    })),
+  };
+});
+
+module.exports = { data: enrichedListings };
